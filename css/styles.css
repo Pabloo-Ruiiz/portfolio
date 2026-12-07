@@ -828,6 +828,20 @@ main:focus {
   }
 }
 
+/* Con espacio suficiente, los enlaces quedan centrados en la cabecera */
+@media (min-width: 75em) {
+  .site-header__inner {
+    position: relative;
+  }
+
+  .site-nav__list {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+}
+
 /* -------------------------------------------------------------------------
    6. Hero
    ------------------------------------------------------------------------- */
@@ -1031,6 +1045,26 @@ main:focus {
   border-radius: var(--radius);
 }
 
+/* Portadas compuestas (escritorio + móvil): se encuadran desde el centro */
+.project-card__media .frame__img {
+  object-position: center;
+}
+
+.project-card__media .frame__bar {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .project-card__media .frame__img {
+    transition: transform 400ms var(--ease);
+  }
+
+  .project-card:hover .project-card__media .frame__img {
+    transform: scale(1.025);
+  }
+}
+
 .project-card__body {
   display: flex;
   flex: 1;
@@ -1120,6 +1154,11 @@ main:focus {
   .project-card--compact .project-card__media picture,
   .project-card--compact .project-card__media .frame__img {
     height: 100%;
+  }
+
+  /* En formato vertical se prioriza el lado del móvil de la portada */
+  .project-card--compact .project-card__media .frame__img {
+    object-position: 100% center;
   }
 
   .project-card--compact .project-card__media--empty {

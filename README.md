@@ -1,74 +1,55 @@
 # Portfolio personal de Pablo Ruiz
 
-Portfolio estático y accesible para presentar mi perfil profesional, proyectos, habilidades y formulario de contacto. Está desarrollado con HTML, CSS y JavaScript vanilla para mantener una estructura ligera, rápida y fácil de mantener.
+Portfolio estático, accesible y multidioma (ES · VAL · EN) para presentar mi perfil como desarrollador Full Stack y mis proyectos desplegados, **MotorLab** y **NutriSport AI**. Está desarrollado con HTML, CSS y JavaScript vanilla, sin dependencias ni paso de compilación.
+
+![Vista previa del portfolio](img/og-image.jpg)
 
 ## Tecnologías
 
-- HTML5
-- CSS3
-- JavaScript vanilla
-- SVG para iconos y marca
-- Formspree-ready contact form
-- Accesibilidad y optimización SEO básica
+- HTML5 semántico
+- CSS3 con sistema de diseño propio basado en variables (tokens de color, tipografía, espaciado y radios)
+- JavaScript vanilla (idioma, tema claro/oscuro, menú móvil, sección activa y formulario)
+- Iconos SVG en un único sprite inline
+- Imágenes AVIF/WebP responsive (`srcset` + `sizes`)
+- Formulario preparado para Formspree
 
 ## Estructura del proyecto
 
 ```text
 portfolio/
 ├── css/
-│   └── styles.css
-├── docs/
-│   └── (documentación y recursos)
+│   └── styles.css          # Tokens → base → layout → componentes → secciones
+├── docs/                   # CV y documentación
 ├── img/
-│   ├── icons/
+│   ├── projects/           # Capturas reales de los proyectos (640/960/1200 px, AVIF + WebP)
+│   ├── apple-touch-icon.png
 │   ├── favicon.svg
-│   ├── profile.webp
-│   ├── project-1.webp
-│   ├── project-2.webp
-│   └── project-3.webp
+│   └── og-image.jpg        # Imagen para compartir en LinkedIn y redes (1200×630)
 ├── js/
-│   ├── i18n.js
+│   ├── i18n.js             # Textos en español, valenciano e inglés
 │   └── script.js
 ├── index.html
 ├── LICENSE
-├── README.md
-└── .github/
+└── README.md
 ```
-
-## Capturas
-
-![Perfil](img/profile.webp)
-
-![Proyecto 1](img/project-1.webp)
 
 ## Cómo ejecutarlo localmente
 
-1. Clona este repositorio.
-2. Abre la carpeta del proyecto en tu editor.
-3. Ejecuta un servidor local, por ejemplo:
-
 ```bash
 cd portfolio
-python3 -m http.server 8000
+python -m http.server 8000
 ```
 
-4. Abre en tu navegador:
-
-```text
-http://localhost:8000
-```
+Después abre `http://localhost:8000` en el navegador.
 
 ## Enlace publicado
 
-<!-- TODO: Añadir la URL real del sitio publicado cuando esté desplegado -->
+https://pabloo-ruiiz.github.io/portfolio/
 
-Pendiente de publicación real.
+## Pendiente
 
-## Notas
-
-- El contenido sigue una estrategia orientada a reclutadores y a oportunidades de trabajo junior/frontend.
-- Los datos reales (CV, enlaces profesionales, endpoint de Formspree, URL de despliegue) deben actualizarse cuando estén disponibles.
-- La estructura está pensada para facilitar mantenimiento y revisión rápida del código.
+- Sustituir los enlaces genéricos de email, GitHub y LinkedIn por los del perfil real.
+- Configurar el endpoint real de Formspree en `index.html` (`action` y `data-formspree-endpoint`).
 
 ## Licencia
 

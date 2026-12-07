@@ -23,6 +23,7 @@ jobs:
             --no-progress
             --max-retries 2
             --exclude '^https://tu-dominio\.example/'
+            --exclude '^https://pabloo-ruiiz\.github\.io/portfolio/'
             --exclude '^https://formspree\.io/f/tu-form-id$'
             --exclude '^mailto:'
             "**/*.html"

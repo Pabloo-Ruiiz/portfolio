@@ -1,285 +1,331 @@
-const menuButton = document.querySelector(".menu-toggle");
-const navigation = document.querySelector(".site-nav");
-const navLinks = document.querySelectorAll(".nav-link");
-const languageButtons = document.querySelectorAll(".language-switcher__button");
-const themeToggle = document.querySelector(".theme-toggle");
-const form = document.querySelector(".contact-form");
-const statusMessage = document.querySelector(".form-status");
-const currentYear = document.querySelector("#current-year");
+(() => {
+  "use strict";
 
-const translations = window.i18n || {};
+  const STORAGE = { language: "portfolio-language", theme: "portfolio-theme" };
+  const LANGUAGES = ["es", "va", "en"];
+  const translations = window.i18n || {};
 
-const getText = (key, fallback = "") => {
-  const language = document.documentElement.dataset.lang || localStorage.getItem("portfolio-language") || "es";
-  const dictionary = translations[language] ?? translations.es ?? {};
-  return dictionary[key] ?? fallback;
-};
+  const root = document.documentElement;
+  const menuButton = document.querySelector(".menu-toggle");
+  const navigation = document.querySelector(".site-nav");
+  const navLinks = document.querySelectorAll(".nav-link");
+  const languageButtons = document.querySelectorAll(".language-switcher__button");
+  const themeToggle = document.querySelector(".theme-toggle");
+  const desktopQuery = window.matchMedia("(min-width: 60em)");
 
-const setLanguage = (language) => {
-  const dictionary = translations[language] ?? translations.es ?? {};
-
-  document.documentElement.lang = language === "va" ? "ca" : language;
-  document.documentElement.dataset.lang = language;
-
-  document.querySelectorAll("[data-i18n]").forEach((element) => {
-    const key = element.dataset.i18n;
-    const translation = dictionary[key];
-
-    if (!translation) {
-      return;
+  const storage = {
+    get(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    },
+    set(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        /* Almacenamiento no disponible (modo privado): se ignora. */
+      }
     }
-
-    element.textContent = translation.replace("{year}", new Date().getFullYear());
-  });
-
-  document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
-    const key = element.dataset.i18nAria;
-    const translation = dictionary[key];
-
-    if (translation) {
-      element.setAttribute("aria-label", translation);
-    }
-  });
-
-  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
-    const key = element.dataset.i18nPlaceholder;
-    const translation = dictionary[key];
-
-    if (translation) {
-      element.placeholder = translation;
-    }
-  });
-
-  document.querySelectorAll("[data-i18n-alt]").forEach((element) => {
-    const key = element.dataset.i18nAlt;
-    const translation = dictionary[key];
-
-    if (translation) {
-      element.setAttribute("alt", translation);
-    }
-  });
-
-  const pageTitle = document.querySelector("title");
-  if (pageTitle) {
-    pageTitle.textContent = dictionary["meta.title"] || "Pablo Ruiz | Portfolio web";
-  }
-
-  const metaDescription = document.querySelector('meta[name="description"]');
-  if (metaDescription) {
-    metaDescription.setAttribute("content", dictionary["meta.description"] || "Portfolio personal de Pablo Ruiz.");
-  }
-
-  languageButtons.forEach((button) => {
-    button.classList.toggle("is-active", button.dataset.language === language);
-    button.setAttribute("aria-pressed", String(button.dataset.language === language));
-  });
-
-  localStorage.setItem("portfolio-language", language);
-};
-
-if (currentYear) {
-  currentYear.textContent = new Date().getFullYear();
-}
-
-languageButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    setLanguage(button.dataset.language);
-  });
-});
-
-const closeNavigation = () => {
-  if (!menuButton || !navigation) {
-    return;
-  }
-
-  navigation.classList.remove("is-open");
-  menuButton.setAttribute("aria-expanded", "false");
-};
-
-if (menuButton && navigation) {
-  menuButton.addEventListener("click", () => {
-    const isOpen = navigation.classList.toggle("is-open");
-    menuButton.setAttribute("aria-expanded", String(isOpen));
-  });
-
-  navLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-      closeNavigation();
-    });
-  });
-
-  window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      closeNavigation();
-    }
-  });
-}
-
-const sections = document.querySelectorAll("main section[id]");
-
-const updateActiveNav = (id) => {
-  navLinks.forEach((link) => {
-    const targetId = link.getAttribute("href");
-    const isActive = targetId === `#${id}`;
-    link.classList.toggle("is-active", isActive);
-    link.setAttribute("aria-current", isActive ? "page" : "false");
-  });
-};
-
-const observer = new IntersectionObserver(
-  (entries) => {
-    const visibleEntries = entries
-      .filter((entry) => entry.isIntersecting)
-      .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-    if (visibleEntries.length > 0) {
-      updateActiveNav(visibleEntries[0].target.id);
-    }
-  },
-  { rootMargin: "-20% 0px -55% 0px", threshold: [0.2, 0.4, 0.6] }
-);
-
-sections.forEach((section) => observer.observe(section));
-
-const applyTheme = (theme) => {
-  document.documentElement.setAttribute("data-theme", theme);
-  localStorage.setItem("portfolio-theme", theme);
-
-  if (themeToggle) {
-    const isDark = theme === "dark";
-    themeToggle.setAttribute("aria-label", isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
-    themeToggle.title = isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro";
-    themeToggle.querySelector(".theme-toggle__icon").textContent = isDark ? "🌙" : "☀️";
-  }
-};
-
-const preferredTheme = localStorage.getItem("portfolio-theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-applyTheme(preferredTheme);
-
-if (themeToggle) {
-  themeToggle.addEventListener("click", () => {
-    const currentTheme = document.documentElement.getAttribute("data-theme") || "dark";
-    const nextTheme = currentTheme === "dark" ? "light" : "dark";
-    applyTheme(nextTheme);
-  });
-}
-
-setLanguage(localStorage.getItem("portfolio-language") || "es");
-
-if (form && statusMessage) {
-  const submitButton = form.querySelector('button[type="submit"]');
-  const honeypot = form.querySelector('input[name="website"]');
-  const formEndpoint = form.dataset.formspreeEndpoint || "https://formspree.io/f/tu-form-id";
-
-  const getFormMessage = (key, fallback = "") => getText(key, fallback);
-
-  const setFieldError = (field, message) => {
-    const fieldWrapper = field.closest(".field");
-    const errorElement = fieldWrapper?.querySelector(".field-error");
-
-    if (errorElement) {
-      errorElement.textContent = message;
-    }
-
-    field.setAttribute("aria-invalid", String(Boolean(message)));
-    fieldWrapper?.classList.toggle("has-error", Boolean(message));
   };
 
-  const clearFieldErrors = () => {
-    [form.elements.name, form.elements.email, form.elements.message].forEach((field) => {
-      setFieldError(field, "");
+  let currentLanguage = LANGUAGES.includes(storage.get(STORAGE.language)) ? storage.get(STORAGE.language) : "es";
+
+  const t = (key, fallback = "") => translations[currentLanguage]?.[key] ?? translations.es?.[key] ?? fallback;
+
+  /* ---------------------------------------------------------------------
+     Tema
+     --------------------------------------------------------------------- */
+  const updateThemeLabel = () => {
+    if (!themeToggle) {
+      return;
+    }
+    const isDark = root.dataset.theme === "dark";
+    themeToggle.setAttribute("aria-label", t(isDark ? "theme.toLight" : "theme.toDark"));
+  };
+
+  const themeColor = document.querySelectorAll('meta[name="theme-color"]');
+
+  const applyTheme = (theme, persist = false) => {
+    root.dataset.theme = theme;
+    themeColor.forEach((meta) => {
+      meta.setAttribute("content", theme === "dark" ? "#0d0e10" : "#f6f5f2");
     });
+    if (persist) {
+      storage.set(STORAGE.theme, theme);
+    }
+    updateThemeLabel();
+  };
+
+  themeToggle?.addEventListener("click", () => {
+    applyTheme(root.dataset.theme === "dark" ? "light" : "dark", true);
+  });
+
+  /* ---------------------------------------------------------------------
+     Idioma
+     --------------------------------------------------------------------- */
+  const translateAttribute = (selector, datasetKey, apply) => {
+    document.querySelectorAll(selector).forEach((element) => {
+      const value = t(element.dataset[datasetKey]);
+      if (value) {
+        apply(element, value);
+      }
+    });
+  };
+
+  const updateMenuLabel = () => {
+    if (!menuButton) {
+      return;
+    }
+    const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+    menuButton.setAttribute("aria-label", t(isOpen ? "nav.menuClose" : "nav.menuToggle"));
+  };
+
+  const setLanguage = (language) => {
+    currentLanguage = LANGUAGES.includes(language) ? language : "es";
+    root.lang = currentLanguage === "va" ? "ca" : currentLanguage;
+    root.dataset.lang = currentLanguage;
+
+    translateAttribute("[data-i18n]", "i18n", (element, value) => {
+      element.textContent = value;
+    });
+    translateAttribute("[data-i18n-aria]", "i18nAria", (element, value) => {
+      element.setAttribute("aria-label", value);
+    });
+    translateAttribute("[data-i18n-placeholder]", "i18nPlaceholder", (element, value) => {
+      element.setAttribute("placeholder", value);
+    });
+    translateAttribute("[data-i18n-alt]", "i18nAlt", (element, value) => {
+      element.setAttribute("alt", value);
+    });
+
+    document.title = t("meta.title", document.title);
+    document.querySelector('meta[name="description"]')?.setAttribute("content", t("meta.description"));
+
+    languageButtons.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.language === currentLanguage));
+    });
+
+    updateThemeLabel();
+    updateMenuLabel();
+    storage.set(STORAGE.language, currentLanguage);
+  };
+
+  languageButtons.forEach((button) => {
+    button.addEventListener("click", () => setLanguage(button.dataset.language));
+  });
+
+  /* ---------------------------------------------------------------------
+     Navegación móvil
+     --------------------------------------------------------------------- */
+  const setMenu = (open, { restoreFocus = false } = {}) => {
+    if (!menuButton || !navigation) {
+      return;
+    }
+    navigation.classList.toggle("is-open", open);
+    menuButton.setAttribute("aria-expanded", String(open));
+    updateMenuLabel();
+    if (!open && restoreFocus) {
+      menuButton.focus();
+    }
+  };
+
+  const isMenuOpen = () => menuButton?.getAttribute("aria-expanded") === "true";
+
+  menuButton?.addEventListener("click", () => setMenu(!isMenuOpen()));
+
+  navLinks.forEach((link) => link.addEventListener("click", () => setMenu(false)));
+
+  /* Cierra el menú si el foco del teclado sale de la cabecera. */
+  document.querySelector(".site-header")?.addEventListener("focusout", (event) => {
+    if (isMenuOpen() && !event.relatedTarget?.closest?.(".site-header")) {
+      setMenu(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isMenuOpen()) {
+      setMenu(false, { restoreFocus: true });
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (isMenuOpen() && !event.target.closest(".site-header")) {
+      setMenu(false);
+    }
+  });
+
+  desktopQuery.addEventListener?.("change", (event) => {
+    if (event.matches) {
+      setMenu(false);
+    }
+  });
+
+  /* ---------------------------------------------------------------------
+     Sección activa en la navegación
+     --------------------------------------------------------------------- */
+  const sections = document.querySelectorAll("main section[id]");
+
+  const setActiveLink = (id) => {
+    navLinks.forEach((link) => {
+      if (link.getAttribute("href") === `#${id}`) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  };
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveLink(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    sections.forEach((section) => observer.observe(section));
+  }
+
+  /* ---------------------------------------------------------------------
+     Año actual
+     --------------------------------------------------------------------- */
+  const currentYear = document.querySelector("#current-year");
+  if (currentYear) {
+    currentYear.textContent = String(new Date().getFullYear());
+  }
+
+  /* ---------------------------------------------------------------------
+     Formulario de contacto
+     --------------------------------------------------------------------- */
+  const form = document.querySelector(".contact-form");
+  const statusMessage = document.querySelector(".form-status");
+
+  /* Guarda la clave en data-i18n para que setLanguage la vuelva a traducir. */
+  const setTranslatedText = (element, key) => {
+    if (key) {
+      element.dataset.i18n = key;
+      element.textContent = t(key, key);
+    } else {
+      delete element.dataset.i18n;
+      element.textContent = "";
+    }
+  };
+
+  /* Se vacía y se rellena en el siguiente frame para que los lectores de pantalla
+     anuncien también un mensaje repetido. */
+  const setStatus = (key, type) => {
+    setTranslatedText(statusMessage, null);
+    if (key) {
+      requestAnimationFrame(() => setTranslatedText(statusMessage, key));
+    }
+    statusMessage.classList.toggle("is-error", type === "error");
+    statusMessage.classList.toggle("is-success", type === "success");
+  };
+
+  const setFieldError = (field, key) => {
+    const wrapper = field.closest(".field");
+    const errorElement = wrapper?.querySelector(".field-error");
+    if (errorElement) {
+      setTranslatedText(errorElement, key);
+    }
+    if (key) {
+      field.setAttribute("aria-invalid", "true");
+    } else {
+      field.removeAttribute("aria-invalid");
+    }
+    wrapper?.classList.toggle("has-error", Boolean(key));
+  };
+
+  const validators = {
+    name: (value) => (value.length < 2 ? "form.errors.name" : ""),
+    email: (value) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? "" : "form.errors.email"),
+    message: (value) => (value.length < 10 ? "form.errors.message" : "")
   };
 
   const validateField = (field) => {
-    const value = field.value.trim();
-    const fieldName = field.name;
-
-    if (fieldName === "name" && value.length < 2) {
-      setFieldError(field, getFormMessage("form.errors.name", "Escribe tu nombre completo."));
-      return false;
-    }
-
-    if (fieldName === "email") {
-      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailPattern.test(value)) {
-        setFieldError(field, getFormMessage("form.errors.email", "Introduce un email válido."));
-        return false;
-      }
-    }
-
-    if (fieldName === "message" && value.length < 10) {
-      setFieldError(field, getFormMessage("form.errors.message", "Escribe al menos 10 caracteres."));
-      return false;
-    }
-
-    setFieldError(field, "");
-    return true;
+    const errorKey = validators[field.name]?.(field.value.trim()) ?? "";
+    setFieldError(field, errorKey);
+    return !errorKey;
   };
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  if (form && statusMessage) {
+    const submitButton = form.querySelector('button[type="submit"]');
+    const submitLabel = form.querySelector(".contact-form__submit-label");
+    const honeypot = form.elements.website;
+    const endpoint = form.dataset.formspreeEndpoint || form.action;
+    const fields = [form.elements.name, form.elements.email, form.elements.message];
 
-    if (honeypot && honeypot.value.trim() !== "") {
-      statusMessage.textContent = getFormMessage("form.status.honeypot", "Mensaje no enviado.");
-      statusMessage.classList.add("is-error");
-      return;
-    }
-
-    clearFieldErrors();
-    statusMessage.textContent = "";
-    statusMessage.classList.remove("is-error", "is-success");
-
-    const nameField = form.elements.name;
-    const emailField = form.elements.email;
-    const messageField = form.elements.message;
-    const isValid = [
-      validateField(nameField),
-      validateField(emailField),
-      validateField(messageField)
-    ].every(Boolean);
-
-    if (!isValid) {
-      statusMessage.textContent = getFormMessage("form.status.invalid", "Revisa los campos marcados y corrige los errores.");
-      statusMessage.classList.add("is-error");
-      return;
-    }
-
-    if (formEndpoint.includes("tu-form-id")) {
-      statusMessage.textContent = getFormMessage("form.status.endpoint", "Configura tu endpoint real de Formspree para activar el envío.");
-      statusMessage.classList.add("is-error");
-      return;
-    }
-
-    submitButton.disabled = true;
-    submitButton.textContent = getFormMessage("form.status.sending", "Enviando...");
-    statusMessage.textContent = getFormMessage("form.status.sending", "Enviando tu mensaje...");
-    statusMessage.classList.remove("is-error", "is-success");
-
-    try {
-      const formData = new FormData(form);
-      const response = await fetch(formEndpoint, {
-        method: "POST",
-        body: formData,
-        headers: {
-          Accept: "application/json"
+    fields.forEach((field) => {
+      field.addEventListener("blur", () => {
+        if (field.value.trim() !== "" || field.hasAttribute("aria-invalid")) {
+          validateField(field);
         }
       });
+      field.addEventListener("input", () => {
+        if (field.hasAttribute("aria-invalid")) {
+          validateField(field);
+        }
+      });
+    });
 
-      if (!response.ok) {
-        throw new Error("La solicitud falló");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      setStatus("", null);
+
+      if (honeypot && honeypot.value.trim() !== "") {
+        setStatus("form.status.honeypot", "error");
+        return;
       }
 
-      form.reset();
-      clearFieldErrors();
-      statusMessage.textContent = getFormMessage("form.status.success", "Mensaje enviado correctamente. Te responderé pronto.");
-      statusMessage.classList.add("is-success");
-    } catch (error) {
-      statusMessage.textContent = getFormMessage("form.status.failure", "No se pudo enviar el mensaje. Inténtalo de nuevo o usa email directo.");
-      statusMessage.classList.add("is-error");
-    } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = getText("contact.send", "Enviar");
-    }
-  });
-}
+      const results = fields.map(validateField);
+      if (results.includes(false)) {
+        setStatus("form.status.invalid", "error");
+        fields[results.indexOf(false)].focus();
+        return;
+      }
+
+      if (!endpoint || endpoint.includes("tu-form-id")) {
+        setStatus("form.status.endpoint", "error");
+        return;
+      }
+
+      submitButton.disabled = true;
+      setTranslatedText(submitLabel, "form.status.sending");
+      setStatus("form.status.sending", null);
+
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" }
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        form.reset();
+        fields.forEach((field) => setFieldError(field, ""));
+        setStatus("form.status.success", "success");
+      } catch {
+        setStatus("form.status.failure", "error");
+      } finally {
+        submitButton.disabled = false;
+        setTranslatedText(submitLabel, "contact.send");
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------------------
+     Inicialización
+     --------------------------------------------------------------------- */
+  applyTheme(root.dataset.theme === "dark" ? "dark" : "light");
+  /* El HTML ya está en español: solo se traduce si hay otro idioma guardado
+     (evita un segundo cálculo completo de estilos y layout al cargar). */
+  if (currentLanguage !== "es") {
+    setLanguage(currentLanguage);
+  }
+})();
